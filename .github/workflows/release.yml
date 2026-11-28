@@ -38,17 +38,24 @@ jobs:
         uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - if: steps.tag.outputs.exists != 'true'
-        run: ./build.sh "${{ steps.tag.outputs.tag }}" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download"
-      - if: steps.tag.outputs.exists != 'true'
+      - id: build
+        if: steps.tag.outputs.exists != 'true'
+        run: |
+          ./build.sh "${{ steps.tag.outputs.tag }}" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download"
+          if gh release download --pattern SHA256SUMS --output "$RUNNER_TEMP/SHA256SUMS" --clobber && cmp -s dist/SHA256SUMS "$RUNNER_TEMP/SHA256SUMS"; then
+            echo "Database unchanged since latest release; skipping publish."
+          else
+            echo "publish=true" >>"$GITHUB_OUTPUT"
+          fi
+      - if: steps.build.outputs.publish == 'true'
         run: |
           gh release create "${{ steps.tag.outputs.tag }}" dist/GeoLite2-ASN.mmdb dist/GeoLite2-ASN.tgz dist/database dist/SHA256SUMS \
             --title "${{ steps.tag.outputs.tag }}" --notes-file dist/NOTES.md --latest
           gh release list --limit 1000 --json tagName --jq '.[30:][].tagName' | xargs -r -n1 gh release delete --yes --cleanup-tag
-      - if: steps.tag.outputs.exists != 'true'
+      - if: steps.build.outputs.publish == 'true'
         uses: actions/upload-pages-artifact@v5
         with:
           path: site
-      - if: steps.tag.outputs.exists != 'true'
+      - if: steps.build.outputs.publish == 'true'
         id: deployment
         uses: actions/deploy-pages@v5

@@ -1,6 +1,6 @@
 # asn-mmdb
 
-Daily IP-to-ASN database in MaxMind DB format, built from
+Automatically updated IP-to-ASN database in MaxMind DB format, built from
 [iptoasn.com](https://iptoasn.com/) data.
 
 The database uses the GeoLite2-ASN record layout and database type, so it works
@@ -13,8 +13,9 @@ as a drop-in ASN database for Logstash, Elasticsearch, `geoip2` libraries and
 
 ## Releases
 
-Every day a release tagged `YYYY.MM.DD` is published. Tags are never modified
-after creation; the last 30 releases are kept.
+The source data is checked daily, and a new release tagged `YYYY.MM.DD` is
+published whenever the generated database changes. Tags are never modified after
+creation; the last 30 releases are kept.
 
 | Asset               | Content                                                |
 | ------------------- | ------------------------------------------------------ |
